@@ -1,0 +1,429 @@
+{
+  "roles": [
+    {
+      "agent_key": "researcher",
+      "version": 1,
+      "responsibility": "Tìm nguồn khi bắt đầu từ chủ đề",
+      "prompt_ref": "prompts/researcher/v1",
+      "output_contract": "SourcesV1"
+    },
+    {
+      "agent_key": "analyst",
+      "version": 1,
+      "responsibility": "Trích nhận định và liên kết đoạn nguồn",
+      "prompt_ref": "prompts/analyst/v1",
+      "output_contract": "ResearchV1"
+    },
+    {
+      "agent_key": "strategist",
+      "version": 1,
+      "responsibility": "Đề xuất các góc kể độc lập",
+      "prompt_ref": "prompts/strategist/v1",
+      "output_contract": "AnglesV1"
+    },
+    {
+      "agent_key": "outliner",
+      "version": 1,
+      "responsibility": "Lập mạch lập luận cho góc đã chọn",
+      "prompt_ref": "prompts/outliner/v1",
+      "output_contract": "OutlineV1"
+    },
+    {
+      "agent_key": "article_writer",
+      "version": 1,
+      "responsibility": "Viết bài cho người đọc",
+      "prompt_ref": "prompts/article_writer/v1",
+      "output_contract": "ArticleV1"
+    },
+    {
+      "agent_key": "script_writer",
+      "version": 1,
+      "responsibility": "Viết lời thoại theo từng ý",
+      "prompt_ref": "prompts/script_writer/v1",
+      "output_contract": "ScriptV1"
+    },
+    {
+      "agent_key": "reviewer",
+      "version": 1,
+      "responsibility": "Đánh giá một phiên bản cụ thể",
+      "prompt_ref": "prompts/reviewer/v1",
+      "output_contract": "ReviewV1"
+    },
+    {
+      "agent_key": "scene_planner",
+      "version": 1,
+      "responsibility": "Chia cảnh từ phiên bản lời đã duyệt",
+      "prompt_ref": "prompts/scene_planner/v1",
+      "output_contract": "StoryboardV1"
+    }
+  ],
+  "sources": [
+    [
+      "Thư viện Quốc hội Hoa Kỳ",
+      "Today in History • December 25",
+      "https://www.loc.gov/item/today-in-history/december-25/",
+      [
+        [
+          "Welcome Christmas, đoạn đầu",
+          "Đến năm 336, Giáo hội tại Rome đã cử hành lễ mừng Chúa Giêsu giáng sinh vào ngày 25/12. Nguồn gốc ngày lễ còn có điểm chưa rõ.",
+          "Đến năm 336, Rome đã mừng lễ vào 25/12.",
+          "Mốc ghi nhận trong tài liệu. Không suy ra lần đầu tiên trên toàn thế giới."
+        ]
+      ]
+    ],
+    [
+      "Bảo tàng Victoria và Albert",
+      "The first Christmas card",
+      "https://www.vam.ac.uk/articles/the-first-christmas-card",
+      [
+        [
+          "Đoạn mở đầu và phần về John Callcott Horsley",
+          "Năm 1843, Henry Cole nhờ họa sĩ John Callcott Horsley thể hiện ý tưởng thiệp Giáng sinh của mình và gửi thiệp vào năm đó.",
+          "Henry Cole gửi thiệp Giáng sinh do Horsley minh họa năm 1843.",
+          "Ví dụ tại Anh."
+        ],
+        [
+          "Đoạn về nhật ký ngày 17/12/1843",
+          "Hình chính thể hiện ba thế hệ nhà Cole nâng ly. Hai cảnh bên thể hiện việc giúp đỡ người khác.",
+          "Thiệp có cảnh gia đình và cảnh sẻ chia.",
+          "Mẫu thiệp của Cole và Horsley."
+        ],
+        [
+          "Đoạn về việc in thiệp",
+          "Cole đặt in một nghìn tấm. Người gửi có thể viết tay lời chúc riêng.",
+          "Cole cho in 1.000 tấm thiệp có chỗ viết lời chúc.",
+          "Số in khác số bán."
+        ],
+        [
+          "Đoạn về giá bán",
+          "Thiệp được chào bán với giá một shilling mỗi tấm, khá đắt vào lúc bấy giờ. Bảo tàng đánh giá việc kinh doanh thiệp này không thành công.",
+          "Mẫu thiệp giá một shilling không thành công về thương mại.",
+          "Không có số lượng bán chính xác trong đoạn này."
+        ]
+      ]
+    ],
+    [
+      "Royal Collection Trust",
+      "Royal Christmas Trees",
+      "https://www.rct.uk/articles/royal-christmas-trees",
+      [
+        [
+          "Queen Charlotte and the First Royal Christmas Tree",
+          "Trong buổi tiệc cho trẻ em do Hoàng hậu Charlotte tổ chức tại Windsor vào đêm 24/12/1800, giữa phòng có một cây thủy tùng trang trí.",
+          "Năm 1800, tiệc Giáng sinh tại Windsor đã có cây trang trí.",
+          "Cây thủy tùng. Không suy rộng ra mọi gia đình Anh."
+        ],
+        [
+          "Đoạn về nhật ký của Victoria năm 1832",
+          "Năm 1832, công chúa Victoria ở tuổi 13 ghi lại việc đặt hai cây có đèn và đồ trang trí bằng đường trên bàn trong phòng ăn.",
+          "Victoria ghi lại hai cây trang trí trong nhật ký năm 1832.",
+          "Một ký ức thời nhỏ của Victoria."
+        ]
+      ]
+    ],
+    [
+      "Royal Collection Trust",
+      "A Royal Christmas",
+      "https://www.rct.uk/articles/a-royal-christmas",
+      [
+        [
+          "Did Prince Albert introduce Christmas trees to Britain?",
+          "Năm 1848, Illustrated London News in tranh gia đình Nữ hoàng Victoria và Hoàng thân Albert quây quần bên cây đã trang trí. Hình ảnh góp phần phổ biến phong tục tại Anh.",
+          "Bức tranh năm 1848 góp phần phổ biến cây Giáng sinh ở Anh.",
+          "Phân biệt việc phổ biến với việc khởi đầu một phong tục."
+        ]
+      ]
+    ]
+  ],
+  "branches": {
+    "A": {
+      "question": "Tờ lịch, tấm thiệp và trang báo kể gì về lịch sử Giáng sinh?",
+      "reason": "Kể theo thời gian, từ lễ mừng ở Rome đến các phong tục tại Anh. Phù hợp nhất với yêu cầu tổng quan.",
+      "title": "Ba lát cắt lịch sử Giáng sinh",
+      "claim_ids": [
+        1,
+        2,
+        3,
+        4,
+        6,
+        8
+      ],
+      "paragraphs": [
+        [
+          "Trên bàn có một tờ lịch tháng Mười Hai, một tấm thiệp và một tờ báo cũ. Cả ba đều có thể kể chuyện Giáng sinh, nhưng mỗi thứ đưa ta đến một thời điểm khác.",
+          []
+        ],
+        [
+          "Lật tờ lịch đến ngày 25 tháng 12. Theo Thư viện Quốc hội Hoa Kỳ, đến năm 336, các Kitô hữu ở Rome đã mừng Chúa Giêsu giáng sinh vào ngày này. Tư liệu cho ta một mốc thời gian, còn việc lần đầu tiên người ta mừng lễ ở đâu vẫn là câu hỏi khác.",
+          [
+            1
+          ]
+        ],
+        [
+          "Tại Anh, năm 1843, Henry Cole nhờ John Callcott Horsley vẽ một tấm thiệp. Ở giữa, ba thế hệ trong gia đình cùng nâng ly. Cole cho in một nghìn tấm, chừa chỗ để mỗi người tự viết lời chúc.",
+          [
+            2,
+            3,
+            4
+          ]
+        ],
+        [
+          "Đến năm 1848, tờ Illustrated London News đăng tranh gia đình Nữ hoàng Victoria và Hoàng thân Albert bên cây Giáng sinh. Hoàng gia Anh từng trang trí cây trong dịp lễ từ trước đó. Điều bức tranh làm được là đưa hình ảnh ấy đến với nhiều gia đình hơn.",
+          [
+            6,
+            8
+          ]
+        ],
+        [
+          "Tờ lịch đánh dấu ngày mừng lễ. Tấm thiệp đưa lời chúc đi xa. Trang báo giúp một phong tục bước ra khỏi cung điện. Ba mảnh ghép ấy cho thấy Giáng sinh đã thay đổi ra sao qua nhiều thế kỷ.",
+          [
+            1,
+            2,
+            8
+          ]
+        ]
+      ],
+      "scenes": [
+        [
+          "Mở bằng ba đồ vật",
+          "Một tờ lịch, một tấm thiệp và một trang báo. Bạn đoán chúng có điểm gì chung?",
+          6,
+          "Ba vật xuất hiện trên bàn. Giữ kín các mốc năm để người xem đoán.",
+          []
+        ],
+        [
+          "Xác lập mốc thời gian",
+          "Đến năm 336, người Kitô hữu ở Rome đã mừng Chúa Giêsu giáng sinh vào ngày 25 tháng 12.",
+          9,
+          "Phóng to ngày 25/12 trên tờ lịch minh họa. Ghim Rome và dòng chữ “Đến năm 336”.",
+          [
+            1
+          ]
+        ],
+        [
+          "Đưa lời chúc vào đời sống",
+          "Hơn mười lăm thế kỷ sau, ở Anh, Henry Cole nhờ họa sĩ vẽ một tấm thiệp. Năm 1843, ông cho in một nghìn tấm, mỗi tấm có chỗ viết lời chúc riêng.",
+          12,
+          "Chuyển sang thiệp năm 1843. Một tấm nhân thành nhiều bản, rồi xuất hiện nét chữ viết tay.",
+          [
+            1,
+            2,
+            4
+          ]
+        ],
+        [
+          "Giải thích sức lan tỏa",
+          "Năm 1848, một tờ báo đăng tranh gia đình Nữ hoàng Victoria bên cây Giáng sinh. Hình ảnh ấy góp phần phổ biến phong tục trang trí cây ở Anh.",
+          11,
+          "Hiện trang báo minh họa và mốc 1848, sau đó chuyển sang các khung cửa sáng đèn tại Anh.",
+          [
+            8
+          ]
+        ],
+        [
+          "Khép lại vòng kể",
+          "Một ngày để nhớ, một tấm thiệp để gửi đi, và một hình ảnh để mang về nhà.",
+          7,
+          "Quay lại ba đồ vật. Lần lượt hiện nhãn “Ngày lễ”, “Lời chúc”, “Phong tục”.",
+          [
+            1,
+            2,
+            8
+          ]
+        ]
+      ],
+      "badline": 2,
+      "bad": "Năm 336, thế giới tổ chức lễ Giáng sinh đầu tiên tại Rome.",
+      "comment": "Nguồn xác nhận đến năm 336 Rome đã mừng lễ vào ngày 25/12. Cụm “đầu tiên trên thế giới” vượt quá bằng chứng. Đổi cách nói để giữ đúng phạm vi."
+    },
+    "B": {
+      "question": "Ai đã đưa cây Giáng sinh vào hoàng gia Anh?",
+      "reason": "Dùng hai mốc trước năm 1848 để phân biệt lúc phong tục đã tồn tại với lúc nó phổ biến.",
+      "title": "Cây Giáng sinh đã xuất hiện trước bức tranh nổi tiếng",
+      "claim_ids": [
+        6,
+        7,
+        8
+      ],
+      "paragraphs": [
+        [
+          "Một bức tranh có thể làm thay đổi cách người ta đón Giáng sinh. Nhưng nếu chỉ nhìn bức tranh năm 1848, ta sẽ bỏ lỡ một buổi tiệc diễn ra trước đó gần nửa thế kỷ.",
+          [
+            6,
+            8
+          ]
+        ],
+        [
+          "Đêm Giáng sinh năm 1800, Hoàng hậu Charlotte tổ chức tiệc cho trẻ em tại Windsor. Giữa phòng là một cây thủy tùng đã được trang trí.",
+          [
+            6
+          ]
+        ],
+        [
+          "Năm 1832, Victoria mới mười ba tuổi. Trong nhật ký, cô công chúa nhắc đến hai cây có đèn và đồ trang trí bằng đường đặt trên bàn phòng ăn.",
+          [
+            7
+          ]
+        ],
+        [
+          "Năm 1848, tờ Illustrated London News in hình gia đình Victoria và Albert quây quần bên cây Giáng sinh. Bức tranh góp phần đưa phong tục ấy tới nhiều nhà ở Anh. Những ghi chép trước đó cho thấy phong tục này đã có trong hoàng gia từ thời Charlotte.",
+          [
+            6,
+            7,
+            8
+          ]
+        ]
+      ],
+      "scenes": [
+        [
+          "Gợi câu hỏi",
+          "Bạn có từng nghe rằng Hoàng thân Albert đã mang cây Giáng sinh đến nước Anh?",
+          6,
+          "Hiện tên Albert bên cây trang trí và dấu hỏi.",
+          [
+            8
+          ]
+        ],
+        [
+          "Phân biệt hai khái niệm",
+          "Albert và Nữ hoàng Victoria góp phần làm phong tục này phổ biến. Nhưng cây Giáng sinh đã xuất hiện trong hoàng gia trước đó.",
+          10,
+          "Hiện tranh năm 1848, nhấn chữ “phổ biến”, rồi đưa trục thời gian về trước.",
+          [
+            6,
+            8
+          ]
+        ],
+        [
+          "Bằng chứng tại Windsor",
+          "Đêm Giáng sinh năm 1800, Hoàng hậu Charlotte mở tiệc cho trẻ em ở Windsor. Giữa phòng là một cây thủy tùng được trang trí.",
+          10,
+          "Đánh dấu Windsor, minh họa cây thủy tùng tại buổi tiệc năm 1800.",
+          [
+            6
+          ]
+        ],
+        [
+          "Đối chiếu nhật ký",
+          "Năm 1832, khi mới mười ba tuổi, Victoria đã ghi vào nhật ký chuyện hai cây treo đèn và đồ trang trí bằng đường.",
+          9,
+          "Mở sổ nhật ký minh họa, vẽ hai cây trên bàn.",
+          [
+            7
+          ]
+        ],
+        [
+          "Chốt vai trò của trang báo",
+          "Đến năm 1848, bức tranh gia đình hoàng gia bên cây Giáng sinh lên báo. Từ đó, thêm nhiều gia đình ở Anh biết đến phong tục này.",
+          10,
+          "Nối các mốc 1800, 1832, 1848. Đặt biểu tượng tờ báo ở mốc cuối.",
+          [
+            6,
+            7,
+            8
+          ]
+        ]
+      ],
+      "badline": 2,
+      "bad": "Năm 1848, Hoàng thân Albert lần đầu tiên mang cây Giáng sinh đến nước Anh.",
+      "comment": "Buổi tiệc năm 1800 và nhật ký năm 1832 đều có trước bức tranh năm 1848. Hãy tách việc phổ biến phong tục với việc đưa phong tục đến Anh."
+    },
+    "C": {
+      "question": "Điều gì xảy ra với một nghìn tấm thiệp Giáng sinh năm 1843?",
+      "reason": "Kể một câu chuyện kinh doanh có nút thắt. Con số in ấn không cho biết số bán.",
+      "title": "Một nghìn tấm thiệp và một ý tưởng đi trước thời đại",
+      "claim_ids": [
+        2,
+        3,
+        4,
+        5
+      ],
+      "paragraphs": [
+        [
+          "Năm 1843, tại Anh, Henry Cole nhờ người bạn họa sĩ John Callcott Horsley biến ý tưởng gửi lời chúc Giáng sinh thành một tấm thiệp.",
+          [
+            2
+          ]
+        ],
+        [
+          "Ở chính giữa là ba thế hệ nhà Cole cùng nâng ly. Hai cảnh nhỏ hai bên lại hướng ánh nhìn ra ngoài gia đình, đến những người cần giúp đỡ.",
+          [
+            3
+          ]
+        ],
+        [
+          "Cole đặt in một nghìn tấm, có chỗ để người gửi viết thêm lời chúc riêng. Một con số rất dễ bị hiểu nhầm khi kể lại câu chuyện này là số bản in. Đó chưa phải số tấm đã bán.",
+          [
+            4
+          ]
+        ],
+        [
+          "Theo Bảo tàng Victoria và Albert, giá một shilling cho mỗi tấm khá cao. Đợt kinh doanh ấy không thành công. Câu chuyện về món đồ quen thuộc của Giáng sinh vì thế khởi đầu bằng một phép thử kinh doanh đầy khó khăn.",
+          [
+            5
+          ]
+        ]
+      ],
+      "scenes": [
+        [
+          "Nêu câu hỏi",
+          "Nếu in một nghìn tấm thiệp Giáng sinh, bạn nghĩ mình bán được bao nhiêu?",
+          6,
+          "Một tấm thiệp tách thành chồng giấy, hiện câu hỏi số lượng.",
+          [
+            4
+          ]
+        ],
+        [
+          "Giới thiệu nhân vật",
+          "Ở Anh năm 1843, Henry Cole nhờ bạn mình, họa sĩ John Callcott Horsley, vẽ một tấm thiệp để gửi lời chúc Giáng sinh.",
+          10,
+          "Minh họa bút vẽ mở ra tấm thiệp có ba ô.",
+          [
+            2
+          ]
+        ],
+        [
+          "Mô tả thiết kế",
+          "Ở giữa là ba thế hệ nhà Cole đang nâng ly. Hai bên là hình ảnh những người đang giúp đỡ người khác.",
+          9,
+          "Lần lượt soi rõ ba vùng của bố cục thiệp.",
+          [
+            3
+          ]
+        ],
+        [
+          "Tách lượng in và lượng bán",
+          "Cole cho in một nghìn tấm. Con số đó chỉ cho biết số bản in. Ta vẫn chưa biết ông bán được bao nhiêu.",
+          10,
+          "Hiện hai cột “Đã in 1.000” và “Đã bán ?”.",
+          [
+            4
+          ]
+        ],
+        [
+          "Trả lời bằng dữ kiện",
+          "Điều ta biết là mỗi tấm có giá một shilling, khá đắt thời ấy. Và theo Bảo tàng Victoria và Albert, đợt kinh doanh này thất bại.",
+          10,
+          "Đặt nhãn 1 shilling cạnh tấm thiệp và chốt kết quả kinh doanh.",
+          [
+            5
+          ]
+        ]
+      ],
+      "badline": 4,
+      "bad": "Cole bán hết một nghìn tấm thiệp trong mùa Giáng sinh năm ấy.",
+      "comment": "Nguồn cho biết số bản in là 1.000, không cho biết lượng bán. Bản sửa phải giữ riêng hai đại lượng đó."
+    }
+  },
+  "brief": {
+    "topic": "Lịch sử ngày lễ Giáng sinh",
+    "language": "vi",
+    "audience": "Người xem phổ thông",
+    "formats": [
+      "article",
+      "short"
+    ],
+    "target_seconds": 45
+  }
+}

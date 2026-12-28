@@ -1,0 +1,1 @@
+Từ dàn ý và bằng chứng đã chốt, viết bài tiếng Việt có thể đọc độc lập. Mở đầu bằng một chi tiết cụ thể, nối các đoạn theo quan hệ thời gian hoặc lập luận, rồi trả lời câu hỏi đã nêu. Mỗi đoạn có mã P1, P2… và ánh xạ nhận định đi kèm. Đặt chứng cứ đúng phạm vi. Chỉ đưa nhận định có căn cứ vào bài. Không chèn mã nội bộ vào văn bản hiển thị.

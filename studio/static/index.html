@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Content Studio</title>
+    <link rel="icon" href="/static/cover.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/static/studio.css" />
+    <script defer src="/static/studio.js"></script>
+  </head>
+  <body>
+    <header>
+      <div class="wrap flex">
+        <a href="/studio" class="brand"
+          ><svg viewBox="0 0 36 36" width="34" height="34" aria-hidden="true">
+            <rect width="36" height="36" rx="10" fill="#294ed5" />
+            <path d="M8 11h7c3 0 3 2 3 2s1-2 4-2h6v14h-7l-3 2-3-2H8Z" fill="white" />
+            <path d="M18 14v13" stroke="#294ed5" stroke-width="1.6" />
+            <path fill="white" d="m24 2 1.5 4L29 7l-3.5 1-1.5 4-1.5-4L19 7l3.5-1Z" />
+          </svg>
+          Content Studio</a
+        >
+        <nav><a href="/studio">Biên tập</a><button id="history">Lịch sử</button></nav>
+        <div class="flex right">
+          <span id="mode" class="pill">Đang kết nối</span
+          ><a class="docs" href="/docs" target="_blank">API ↗</a>
+        </div>
+      </div>
+    </header>
+    <main class="wrap" id="app"></main>
+    <dialog id="dialog">
+      <form method="dialog" class="flex">
+        <strong id="dialogTitle"></strong><button aria-label="Đóng" class="right">✕</button>
+      </form>
+      <div id="detail"></div>
+    </dialog>
+    <div id="toast" role="status" hidden></div>
+  </body>
+</html>

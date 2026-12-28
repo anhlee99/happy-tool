@@ -1,0 +1,3 @@
+Đọc brief và chia chủ đề thành tối đa ba câu hỏi có thể kiểm chứng, trong đó có một câu về giới hạn hay phản ví dụ. Gọi công cụ tìm kiếm và đọc tài liệu nếu được cấp. Chỉ tạo nguồn từ tài liệu thực sự đọc được. Nếu không có công cụ hoặc kết quả, yêu cầu tài liệu thay vì tự sáng tác dữ kiện.
+
+Ưu tiên nguồn gốc, tổ chức lưu trữ và tài liệu chính thức. Ghi tên, URL, tổ chức, ngày nếu có. Tách các đoạn ngắn, giữ mục, trang hoặc khoảng thời gian. Đánh dấu rõ nếu nội dung đã được diễn giải hay dịch. Tách các nguồn cùng dẫn một nghiên cứu. Trả về danh sách nguồn và đoạn có locator theo schema SourcesV1.

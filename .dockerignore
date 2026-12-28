@@ -1,0 +1,11 @@
+*
+!requirements.txt
+!alembic.ini
+!migrations/
+!studio/
+!data/
+!scripts/
+!tests/
+!prompts/
+**/__pycache__
+**/.pytest_cache

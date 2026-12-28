@@ -1,0 +1,129 @@
+name: happy-tool
+x-postgres: &postgres postgres:16-alpine@sha256:721873c34ceb9f8d8fc265984940dc982404c105f19ad51be9fdc5970a6080ea
+x-python: &python
+  image: happy-tool-studio:1.0-dev
+  pull_policy: never
+  environment: &app-env
+    STUDIO_PASSWORD: ${STUDIO_PASSWORD:?run scripts/init_env.py}
+    ROUTE_TOKEN: ${ROUTE_TOKEN:?run scripts/init_env.py}
+    AI_MODE: ${AI_MODE:-mock}
+    LLM_BASE_URL: ${LLM_BASE_URL:-}
+    LLM_MODEL: ${LLM_MODEL:-}
+    TRANSCRIPT_ENDPOINT: ${TRANSCRIPT_ENDPOINT:-}
+    TRANSCRIPT_TOKEN: ${TRANSCRIPT_TOKEN:-}
+  volumes:
+    - ./studio:/app/studio:ro
+    - ./prompts:/app/prompts:ro
+    - ./scripts:/app/scripts:ro
+    - ./tests:/app/tests:ro
+    - ./migrations:/app/migrations:ro
+  depends_on:
+    migrate: {condition: service_completed_successfully}
+    n8n: {condition: service_healthy}
+    redis: {condition: service_healthy}
+services:
+  pg-test:
+    profiles: [test]
+    image: *postgres
+    environment:
+      POSTGRES_USER: content_studio
+      POSTGRES_PASSWORD: ${STUDIO_PASSWORD}
+    tmpfs: [/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "content_studio", "-h", "127.0.0.1"]
+      interval: 1s
+      timeout: 2s
+      retries: 30
+  postgres:
+    image: *postgres
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?run scripts/init_env.py}
+    volumes: [pg-data:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "postgres", "-h", "127.0.0.1"]
+      interval: 3s
+      timeout: 3s
+      retries: 25
+  db-init:
+    image: *postgres
+    depends_on:
+      postgres: {condition: service_healthy}
+    volumes: [./scripts/postgres.sh:/init.sh:ro]
+    environment:
+      PGPASSWORD: ${POSTGRES_PASSWORD}
+      STUDIO_PASSWORD: ${STUDIO_PASSWORD}
+      N8N_PASSWORD: ${N8N_PASSWORD:?run scripts/init_env.py}
+    command: [sh, /init.sh]
+  redis:
+    image: redis:7-alpine@sha256:858f009f9709ce576febc734aa78b8f6d624b82571f9ddb6bda4377c833b3499
+    command: [redis-server, --appendonly, "yes"]
+    volumes: [redis-data:/data]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+  n8n:
+    image: n8nio/n8n:3.7.6
+    depends_on:
+      db-init: {condition: service_completed_successfully}
+    entrypoint: [tini, --, sh, /studio/start.sh]
+    ports: ["127.0.0.1:5678:5678"]
+    volumes:
+      - n8n-data:/home/node/.n8n
+      - ./n8n:/studio:ro
+    environment:
+      DB_TYPE: postgresdb
+      DB_POSTGRESDB_HOST: postgres
+      DB_POSTGRESDB_PORT: 5432
+      DB_POSTGRESDB_DATABASE: n8n
+      DB_POSTGRESDB_USER: n8n
+      DB_POSTGRESDB_PASSWORD: ${N8N_PASSWORD}
+      N8N_ENCRYPTION_KEY: ${N8N_ENCRYPTION_KEY:?run scripts/init_env.py}
+      ROUTE_TOKEN: ${ROUTE_TOKEN}
+      N8N_DIAGNOSTICS_ENABLED: "false"
+      N8N_VERSION_NOTIFICATIONS_ENABLED: "false"
+      N8N_TEMPLATES_ENABLED: "false"
+      N8N_PERSONALIZATION_ENABLED: "false"
+      N8N_BLOCK_ENV_ACCESS_IN_NODE: "true"
+      EXECUTIONS_MODE: regular
+      EXECUTIONS_DATA_SAVE_ON_ERROR: none
+      EXECUTIONS_DATA_SAVE_ON_SUCCESS: none
+      N8N_LOG_LEVEL: warn
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:5678/healthz/readiness').then(r=>process.exit(r.ok?0:1))"]
+      interval: 5s
+      timeout: 4s
+      retries: 35
+  migrate:
+    <<: *python
+    depends_on:
+      db-init: {condition: service_completed_successfully}
+    command: ["sh", "-ec", "alembic upgrade head && python -m scripts.seed"]
+  api:
+    <<: *python
+    build: .
+    pull_policy: build
+    ports: ["127.0.0.1:8000:8000"]
+    command: ["uvicorn", "studio.api:app", "--host", "0.0.0.0", "--port", "8000", "--reload", "--reload-dir", "studio"]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:8000/health/ready', timeout=5)"]
+      interval: 12s
+      timeout: 6s
+      retries: 12
+  worker:
+    <<: *python
+    environment:
+      <<: *app-env
+      LLM_API_KEY: ${LLM_API_KEY:-}
+    command: [arq, studio.worker.WorkerSettings]
+    restart: "on-failure:5"
+    healthcheck:
+      test: ["CMD", "arq", "studio.worker.WorkerSettings", "--check"]
+      interval: 12s
+      timeout: 6s
+      retries: 10
+volumes:
+  pg-data:
+  redis-data:
+  n8n-data:

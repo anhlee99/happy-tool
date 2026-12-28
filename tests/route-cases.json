@@ -1,0 +1,13 @@
+[
+  {"event":"workflow.requested","has_segments":false,"command":"dispatch","agents":["researcher"]},
+  {"event":"workflow.requested","has_segments":true,"command":"dispatch","agents":["analyst"]},
+  {"event":"research.completed","command":"dispatch","agents":["analyst"]},
+  {"event":"analysis.completed","command":"dispatch","agents":["strategist"]},
+  {"event":"angles.ready","command":"await_angle","agents":[]},
+  {"event":"angle.approved","command":"dispatch","agents":["outliner"]},
+  {"event":"outline.ready","command":"dispatch","agents":["article_writer","script_writer"]},
+  {"event":"writers.ready","command":"dispatch","agents":["reviewer"]},
+  {"event":"review.ready","command":"await_script","agents":[]},
+  {"event":"script.approved","command":"dispatch","agents":["scene_planner"]},
+  {"event":"storyboard.ready","command":"complete","agents":[]}
+]

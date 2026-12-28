@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 460 211">
+<defs>
+<pattern id="dots" x="0" y="0" width="15" height="15" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="1" fill="#b5cbfa"/></pattern>
+<g id="tree"><path fill="currentColor" d="M0-70 -17-39 -10-39 -24-17 -14-17 -31 7 31 7 14-17 24-17 10-39 17-39Z"/><path d="M0-53V14M0-23 10-33M0-6 -12-16" fill="none" stroke="#f6f4dc" stroke-width="2"/></g>
+<path id="spark" d="M0-10 2-2 9 0 2 2 0 10 -2 2 -9 0 -2-2Z" fill="#fff"/>
+</defs>
+<path fill="#ceddff" d="M0 0H460V211H0Z"/><path fill="url(#dots)" d="M0 0H460V211H0Z"/>
+<circle cx="230" cy="135" r="129" fill="#afc7ff"/>
+<g transform="rotate(-12 179 123)"><rect x="74" y="35" width="168" height="201" rx="6" fill="#fffdf4"/><path d="M92 58H220M92 69H182" stroke="#1c4197" stroke-width="6"/><path stroke="#b4bfce" stroke-width="3" d="M92 84H220M92 94H220M92 104H220M92 114H203M92 124H220M92 134H220M92 144H177M92 154H220M92 164H210M92 174H200"/></g>
+<g transform="rotate(8 292 118)">
+<rect x="151" y="35" width="217" height="178" rx="5" fill="#547dcf" opacity=".28"/><rect x="157" y="30" width="216" height="178" rx="5" fill="#fffdf4"/>
+<path fill="#294ed5" d="M167 40H363V177H167Z"/>
+<circle cx="308" cy="84" r="28" fill="#ffd085"/>
+<path fill="#94b7fa" d="M167 128 211 87 264 140 305 119 362 151V177H167Z"/>
+<path fill="#e8f4ff" d="M167 154Q217 128 261 143T363 136V177H167Z"/>
+<use href="#tree" transform="translate(265 152) scale(1.28)" color="#0c3560"/><use href="#tree" transform="translate(308 156) scale(.77)" color="#27609e"/><use href="#tree" transform="translate(221 153) scale(.73)" color="#204c92"/>
+<use href="#spark" x="205" y="66"/><use href="#spark" x="337" y="111"/><use href="#spark" x="247" y="51"/>
+<path d="M224 191H306" stroke="#93a9df" stroke-width="3" stroke-linecap="round"/>
+</g>
+<g transform="rotate(-7 134 170)"><rect x="83" y="131" width="87" height="83" rx="7" fill="#123577" opacity=".18"/><rect x="86" y="127" width="87" height="79" rx="7" fill="#fffdf4"/><path fill="#f26d52" d="M86 135Q86 127 94 127H165Q173 127 173 135V146H86Z"/><path stroke="#173573" stroke-linecap="round" stroke-width="5" d="M105 121V134M153 121V134"/><path stroke="#173573" fill="none" stroke-width="6" d="M107 166Q107 155 117 155C128 155 130 168 123 173L108 188H128M156 156H138V170Q156 166 156 179T136 187"/></g>
+<use href="#spark" x="53" y="95"/><use href="#spark" x="395" y="131"/>
+</svg>

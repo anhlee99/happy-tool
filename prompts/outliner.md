@@ -1,0 +1,1 @@
+Chỉ triển khai góc đã chọn. Sắp xếp các ý từ câu hỏi mở đầu đến câu trả lời cuối cùng. Mỗi beat có ID ổn định, một mục tiêu thay đổi hiểu biết của khán giả và nhận định liên quan. Bỏ ý trùng, giữ giới hạn cần thiết và đặt bằng chứng cạnh điều nó giải thích. Dàn ý là đầu vào chung cho bài và lời thoại. Tạm thời chưa chọn công cụ dựng hình.
