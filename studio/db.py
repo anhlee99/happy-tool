@@ -1,111 +1,173 @@
-"""Small SQL helpers. Mutating operations always receive the caller's transaction."""
+"""Kết nối SQLite và lược đồ dữ liệu."""
 
-import json
-from uuid import UUID
+import sqlite3
+import uuid
+from contextlib import contextmanager
+from datetime import datetime, timezone
 
-from fastapi import HTTPException
-from psycopg.types.json import Jsonb
-from sqlalchemy import text
-from sqlalchemy.ext.asyncio import create_async_engine
+from . import config
 
-from .config import ROOT, settings
+STYLE_SCHEMA = """
+CREATE TABLE IF NOT EXISTS styles(
+  id TEXT PRIMARY KEY,
+  name TEXT NOT NULL,
+  kind TEXT NOT NULL CHECK(kind IN ('format','outline','voice','visual','pacing')),
+  version INTEGER NOT NULL,
+  description TEXT NOT NULL DEFAULT '',
+  body TEXT NOT NULL,
+  source TEXT NOT NULL DEFAULT 'user',
+  archived INTEGER NOT NULL DEFAULT 0,
+  created_at TEXT NOT NULL,
+  UNIQUE(kind, name, version)
+);
+"""
 
-engine = create_async_engine(
-    settings.database_url,
-    pool_pre_ping=True,
-    hide_parameters=True,
-    connect_args={"options": "-csearch_path=studio,public", "connect_timeout": 4},
-)
-fixture = json.loads((ROOT / "data/fixtures.json").read_text())
-roles = {r["agent_key"]: r for r in fixture["roles"]}
+SCHEMA = """
+CREATE TABLE IF NOT EXISTS topics(
+  id TEXT PRIMARY KEY,
+  name TEXT NOT NULL,
+  slug TEXT NOT NULL UNIQUE,
+  created_at TEXT NOT NULL
+);
+
+-- Mỗi lần sửa style tạo một dòng mới với version tăng dần. Dòng cũ không đổi,
+-- nên phiên làm việc luôn trỏ tới đúng nội dung style đã dùng.
+""" + STYLE_SCHEMA + """
+
+CREATE TABLE IF NOT EXISTS sessions(
+  id TEXT PRIMARY KEY,
+  topic_id TEXT NOT NULL REFERENCES topics(id),
+  title TEXT NOT NULL,
+  request TEXT NOT NULL,
+  materials TEXT NOT NULL DEFAULT '',
+  style_ids TEXT NOT NULL DEFAULT '{}',
+  status TEXT NOT NULL CHECK(status IN ('running','waiting_user','failed','done')),
+  stage TEXT NOT NULL,
+  waiting_for TEXT,
+  pending TEXT,
+  brief TEXT,
+  angle TEXT,
+  error TEXT,
+  rating INTEGER,
+  rating_comment TEXT,
+  turn INTEGER NOT NULL DEFAULT 1,
+  created_at TEXT NOT NULL,
+  updated_at TEXT NOT NULL
+);
+
+-- Nhật ký của phiên: tin nhắn người dùng, bước của agent, câu trả lời, lỗi.
+CREATE TABLE IF NOT EXISTS events(
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  session_id TEXT NOT NULL REFERENCES sessions(id),
+  turn INTEGER NOT NULL,
+  kind TEXT NOT NULL CHECK(kind IN ('user','agent','step','note','error')),
+  payload TEXT NOT NULL,
+  created_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS events_session ON events(session_id, id);
+
+CREATE TABLE IF NOT EXISTS notes(
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  session_id TEXT NOT NULL REFERENCES sessions(id),
+  question TEXT NOT NULL,
+  answer TEXT NOT NULL,
+  created_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS notes_session ON notes(session_id, id);
+
+CREATE TABLE IF NOT EXISTS drafts(
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  session_id TEXT NOT NULL REFERENCES sessions(id),
+  version INTEGER NOT NULL,
+  author TEXT NOT NULL CHECK(author IN ('agent','user')),
+  title TEXT NOT NULL,
+  content TEXT NOT NULL,
+  instructions TEXT NOT NULL DEFAULT '',
+  review TEXT,
+  verdict TEXT,
+  created_at TEXT NOT NULL,
+  UNIQUE(session_id, version)
+);
+
+-- Bài học theo chủ đề. source='user' do người dùng nhập, 'agent' do rút từ phản hồi.
+CREATE TABLE IF NOT EXISTS lessons(
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  topic_id TEXT NOT NULL REFERENCES topics(id),
+  session_id TEXT REFERENCES sessions(id),
+  source TEXT NOT NULL CHECK(source IN ('agent','user')),
+  content TEXT NOT NULL,
+  active INTEGER NOT NULL DEFAULT 1,
+  created_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS lessons_topic ON lessons(topic_id, active);
+
+CREATE TABLE IF NOT EXISTS llm_calls(
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  session_id TEXT NOT NULL REFERENCES sessions(id),
+  turn INTEGER NOT NULL,
+  purpose TEXT NOT NULL,
+  provider TEXT NOT NULL,
+  model TEXT,
+  messages TEXT NOT NULL,
+  response TEXT,
+  input_tokens INTEGER,
+  output_tokens INTEGER,
+  latency_ms INTEGER NOT NULL,
+  error TEXT,
+  created_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS llm_calls_session ON llm_calls(session_id, id);
+"""
 
 
-async def query(db, sql, **args):
-    values = {k: Jsonb(v) if isinstance(v, dict) else v for k, v in args.items()}
-    return await db.execute(text(sql), values)
+def now() -> str:
+    return datetime.now(timezone.utc).isoformat(timespec="milliseconds")
 
 
-async def rows(db, sql, **args):
-    return [dict(r) for r in (await query(db, sql, **args)).mappings()]
+def new_id() -> str:
+    return uuid.uuid4().hex
 
 
-async def first(db, sql, **args):
-    row = (await query(db, sql, **args)).mappings().first()
-    return dict(row) if row else None
+def _connect() -> sqlite3.Connection:
+    con = sqlite3.connect(str(config.settings.db_path), timeout=10)
+    con.row_factory = sqlite3.Row
+    con.execute("PRAGMA foreign_keys=ON")
+    return con
 
 
-def require(ok, message="Trạng thái đã thay đổi, vui lòng tải lại.", status=409):
-    if not ok:
-        raise HTTPException(status, message)
+@contextmanager
+def tx():
+    """Một giao dịch: commit khi thoát bình thường, rollback khi có lỗi."""
+    con = _connect()
+    try:
+        yield con
+        con.commit()
+    except BaseException:
+        con.rollback()
+        raise
+    finally:
+        con.close()
 
 
-async def workflow(db, wid: UUID, lock=True):
-    w = await first(
-        db, "SELECT * FROM workflow_runs WHERE id=:id" + (" FOR UPDATE" if lock else ""), id=wid
-    )
-    require(w, "Không tìm thấy quy trình.", 404)
-    return w
+def init() -> None:
+    """Tạo file dữ liệu, lược đồ và các style mẫu nếu chưa có."""
+    from . import seed  # nhập muộn để tránh vòng lặp import
 
-
-async def sequence(db, wid):
-    return (
-        await query(db, "SELECT coalesce(max(seq),0) FROM workflow_events WHERE workflow_id=:id", id=wid)
-    ).scalar_one()
-
-
-async def emit(db, w, event, payload=None, *, run=None, route=False, key=None):
-    # Serialize numbers even if the caller did not lock the parent yet.
-    await query(db, "SELECT id FROM workflow_runs WHERE id=:id FOR UPDATE", id=w["id"])
-    seq = 1 + await sequence(db, w["id"])
-    return await first(
-        db,
-        """INSERT INTO workflow_events
-        (project_id,workflow_id,agent_run_id,seq,event_type,payload,dedupe_key,delivery)
-        VALUES(:p,:w,:r,:seq,:event,:data,:key,:delivery)
-        ON CONFLICT(workflow_id,dedupe_key) DO NOTHING RETURNING id,seq""",
-        p=w["project_id"],
-        w=w["id"],
-        r=run,
-        seq=seq,
-        event=event,
-        data=payload or {},
-        key=key or f"{event}:{seq}",
-        delivery="pending" if route else "local",
-    )
-
-
-async def state(db, w, wait=None, done=False):
-    status = "succeeded" if done else "waiting_review" if wait else "running"
-    await query(
-        db,
-        """UPDATE workflow_runs SET status=:s,waiting_for=:wait,
-        finished_at=CASE WHEN :done THEN clock_timestamp() END WHERE id=:id""",
-        s=status,
-        wait=wait,
-        done=done,
-        id=w["id"],
-    )
-    w.update(status=status, waiting_for=wait)
-
-
-async def release(db, agent):
-    role = roles[agent]
-    prompt = "\n\n".join((settings.prompt_dir / f"{part}.md").read_text() for part in ("common", agent))
-    await query(db, "SELECT pg_advisory_xact_lock(hashtext(:agent))", agent=agent)
-    latest = await first(
-        db, "SELECT * FROM agent_releases WHERE agent_key=:a ORDER BY version DESC LIMIT 1", a=agent
-    )
-    if latest and latest["prompt_text"] == prompt:
-        return latest["id"]
-    number = latest["version"] + 1 if latest else 1
-    result = await query(
-        db,
-        """INSERT INTO agent_releases
-        (agent_key,version,responsibility,prompt_ref,output_contract,prompt_text)
-        VALUES(:agent_key,:v,:responsibility,:ref,:output_contract,:prompt) RETURNING id""",
-        **role,
-        v=number,
-        ref=f"prompts/{agent}/v{number}",
-        prompt=prompt,
-    )
-    return result.scalar_one()
+    config.settings.db_path.parent.mkdir(parents=True, exist_ok=True)
+    con = _connect()
+    try:
+        con.execute("PRAGMA journal_mode=WAL")
+        con.executescript(SCHEMA)
+        con.commit()
+    finally:
+        con.close()
+    with tx() as con:
+        con.execute("BEGIN IMMEDIATE")
+        # SQLite không cho sửa trực tiếp CHECK. Các phiên tham chiếu ID qua JSON.
+        sql = con.execute("SELECT sql FROM sqlite_master WHERE name='styles'").fetchone()[0]
+        if "'visual'" not in sql or "'pacing'" not in sql:
+            con.execute("ALTER TABLE styles RENAME TO styles_legacy")
+            con.execute(STYLE_SCHEMA)
+            con.execute("INSERT INTO styles SELECT * FROM styles_legacy")
+            con.execute("DROP TABLE styles_legacy")
+        seed.apply(con)

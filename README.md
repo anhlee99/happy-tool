@@ -1,128 +1,174 @@
-# Content Studio · happy-tool
+# Happy Studio
 
-Công cụ biên tập tiếng Việt cho một người trên máy phát triển. Nhập chủ đề hoặc tài liệu, chọn góc kể, đọc bài viết, sửa lời thoại và duyệt storyboard có dẫn chứng. Mặc định AI chạy bằng dữ liệu mẫu. PostgreSQL, n8n, Redis, worker ARQ và FastAPI đều chạy thật.
+Một agent viết bài và kịch bản từ đề bài. Bạn đưa đề bài, agent tự làm rõ yêu cầu, gom nội dung, đề xuất góc, viết, tự duyệt, rồi sửa theo góp ý của bạn cho đến khi bạn chấp nhận.
 
-## Mở ứng dụng
+> Trạng thái: bộ test (52 test) đã chạy đạt trong container Python 3.12, và luồng đầy đủ đã chạy qua HTTP với provider `mock`. Chưa thử với model thật và chưa kiểm tra giao diện trên trình duyệt.
 
-Cần Docker Desktop hoặc Docker Engine có Compose v2 trở lên, Python 3.9+ trên máy để tạo cấu hình và Make nếu muốn dùng lệnh rút gọn. Các container Python dùng 3.12. Lần đầu cần Internet để tải image và thư viện.
+## Chạy
 
-~~~sh
-make dev
-~~~
+Cần Python 3.11 trở lên.
 
-Mở [Studio](http://localhost:8000/studio) và bấm **Chạy thử dự án mẫu**. Bạn cũng có thể mở [Swagger](http://localhost:8000/docs), [trạng thái sẵn sàng](http://localhost:8000/health/ready) và [n8n](http://localhost:5678). Chỉ hai cổng 8000 và 5678 được mở trên 127.0.0.1. API không có đăng nhập, chỉ dùng trên máy cá nhân.
+```
+python -m venv .venv
+.venv\Scripts\activate          # Windows. Trên macOS/Linux: source .venv/bin/activate
+pip install -r requirements.txt
+uvicorn studio.api:app --host 127.0.0.1 --port 8000
+```
 
-### Không dùng Make, kể cả trên Windows PowerShell
+Mở http://127.0.0.1:8000. Mặc định dùng provider `mock`: chạy trọn luồng mà không cần model, nội dung chỉ là văn bản giữ chỗ.
 
-~~~powershell
-py -3 scripts/init_env.py
-docker compose config --quiet
-docker compose up -d postgres redis n8n
-docker compose up -d --build
-docker compose exec -T api python -m scripts.ready
-docker compose exec -T api python -m scripts.routes
-docker compose exec -T api python -m scripts.demo A
-docker compose exec -T api python -m pytest -q -p no:cacheprovider tests
-py -3 scripts/integration.py
-~~~
+Để dùng model thật, chép `.env.example` thành `.env` rồi đặt một trong hai cấu hình.
 
-Trên macOS/Linux thay `py -3` bằng `python3`. Có thể bỏ lệnh khởi động riêng hạ tầng. `make dev` chạy cấu hình, build, khởi động, bootstrap và kiểm tra readiness. `make stop` hoặc `docker compose stop` dừng dịch vụ và giữ dữ liệu. Giữ lại `.env` và các volume `pg-data`, `redis-data`, `n8n-data`. Script chỉ tạo `.env` khi chưa có, không tự thay đổi mật khẩu hoặc khóa cũ. Nếu dùng cấu hình cũ, đối chiếu với `.env.example`. Không chia sẻ `.env`, bản in đầy đủ của `docker compose config` hay dữ liệu credential.
+OpenRouter:
 
-## Mốc 1 · Biên tập mẫu
+```
+PROVIDER=openrouter
+LLM_API_KEY=sk-or-...
+LLM_MODEL=openai/gpt-4o-mini
+```
 
-1. Chọn **Chạy thử dự án mẫu**. Sau khi phân tích 4 tài liệu, ứng dụng dừng ở bước chọn góc. Xem từng câu hỏi, lý do và **Dẫn chứng**. Chọn A để kể câu chuyện tổng quan.
-2. Chờ hai bước viết chạy song song và Reviewer nhận xét v1. Mở **Bài viết** hoặc **Lời thoại**. Ở L2, bản mẫu cố ý suy diễn từ mốc ghi nhận lịch sử. Thay lời thoại đó bằng câu dưới đây.
+Google AI Studio (Gemini), khóa tạo tại https://aistudio.google.com/apikey:
 
-   > Đến năm 336, người Kitô hữu ở Rome đã mừng Chúa Giêsu giáng sinh vào ngày 25 tháng 12.
+```
+PROVIDER=google
+LLM_API_KEY=...
+LLM_MODEL=gemini-2.5-flash
+```
 
-3. Bấm **Lưu bản v2**, xem **Lịch sử sửa**, sau đó **Duyệt v2**. Mở dẫn chứng cảnh 2 để truy về đoạn nguồn và phạm vi nhận định. Sửa sau khi hoàn tất sẽ tạo thêm bản nháp, giữ nguyên storyboard và bản đã duyệt. Các sửa tay kế thừa liên kết theo mã dòng, người biên tập cần kiểm tra lại ý nghĩa.
-4. Để tự động chạy cả hai lần duyệt qua HTTP, dùng một trong các lệnh sau. Mỗi demo tạo dự án mới, dùng khóa `noel-demo-A`, `noel-demo-B` hoặc `noel-demo-C` trong phạm vi dự án.
+Máy chủ tương thích OpenAI bất kỳ:
 
-~~~sh
-make demo
-make demo ANGLE=B
-make demo ANGLE=C
-make inspect
-~~~
+```
+PROVIDER=openai
+LLM_BASE_URL=https://.../v1
+LLM_MODEL=ten-model
+LLM_API_KEY=...
+```
 
-Mỗi ca cần 8 agent thành công, 4 nguồn, 8 đoạn, 8 nhận định, 3 góc trong 9 sản phẩm, 10 phiên bản và 5 cảnh tổng 45 giây. Reviewer trỏ tới v1, storyboard trỏ tới v2. B nhấn mạnh sự khác biệt giữa khởi đầu và phổ biến cây trang trí. C phân biệt số thiệp in với số đã bán. Các ca chạy lại đều được lưu, xem **Lịch sử** để mở dự án cũ.
+Nếu model báo lỗi vì không hỗ trợ `response_format`, đặt `LLM_JSON_MODE=false`. Nếu mạng của bạn thay chứng chỉ HTTPS, đặt biến môi trường `SSL_CERT_FILE` trỏ tới file chứng chỉ gốc.
 
-## Mốc 2 · Thử prompt
+Chạy test: `pip install -r requirements-dev.txt` rồi `pytest`.
 
-Sửa `prompts/script_writer.md` hoặc `prompts/common.md`. File được gắn trực tiếp vào container. Mở bước **Viết lời thoại** trong phần **Tiến độ**, chọn **Thử prompt hiện tại** hoặc **Thử prompt gốc**. So sánh hai đầu ra, phiên bản prompt, model, token, thời gian và chi phí. Mỗi lần thử có workflow riêng, sao chép đầu vào theo đúng thứ tự, không tạo bản chính hay chạy bước kế. Mock có thể cho ra nội dung giống nhau dù phiên bản prompt thay đổi.
+Ứng dụng không có đăng nhập, chỉ dành cho một người dùng trên máy cục bộ. Đừng mở cổng ra mạng.
 
-~~~sh
-# Thay UUID bằng workflow mẫu đã hoàn tất
-make replay WORKFLOW=UUID
-# Kiểm tra tự động có sửa tạm và khôi phục file prompt
-python3 scripts/check_prompt.py UUID
-# Sau khi đổi mã Python của worker
-make restart-worker
-~~~
+## Cách agent làm việc
 
-API tự reload khi sửa Python. `make replay` kiểm tra bản gốc và bản hiện tại. Script `check_prompt.py` chỉ nên chạy với demo mock và khi bạn không đồng thời sửa file đó. Với tác vụ lỗi kỹ thuật, dùng **Thử lại bước lỗi** trên lần lỗi mới nhất sau khi hết retry tự động. Lệnh này giữ release và tạo attempt mới trong cùng workflow.
+Mỗi lượt, agent lặp lại: hỏi model điều khiển "bước tiếp theo là gì", thực hiện bước đó, rồi hỏi tiếp. Lượt kết thúc khi agent cần người dùng.
 
-## Mốc 3 · Dữ liệu riêng và live
+| Hành động | Việc làm | Kết thúc lượt |
+|---|---|---|
+| `set_brief` | Ghi lại yêu cầu đã làm rõ: chủ đề, mục tiêu, độc giả, độ dài, giả định | |
+| `ask_user` | Hỏi lại khi thiếu thông tin quan trọng (tối đa 3 lần mỗi phiên) | Có |
+| `research` | Đặt 1–5 câu hỏi cho model, lưu câu trả lời thành ghi chú | |
+| `propose_angles` | Đề xuất 2–4 góc để người dùng chọn | Có |
+| `set_angle` | Tự chốt góc khi người dùng đã nêu rõ | |
+| `write_draft` | Giao cho lời gọi "người viết" soạn toàn bộ bài (tối đa 2 lần mỗi lượt) | |
+| `review_draft` | Giao cho lời gọi "người duyệt" chấm bài theo brief, góc và style | |
+| `reply` | Nhắn cho người dùng | Có |
 
-- Chủ đề mẫu là **Lịch sử ngày lễ Giáng sinh**. Với chủ đề khác và không có nguồn, mock sẽ yêu cầu bổ sung tài liệu. Với văn bản khác, mock chỉ trích đoạn để minh họa luồng.
-- Để viết bằng mô hình thật, đặt `AI_MODE=live`, `LLM_BASE_URL` (đến tiền tố API, ví dụ kết thúc bằng `/v1`), `LLM_MODEL` và `LLM_API_KEY` trong `.env`. Chạy lại `make dev` rồi tạo dự án mới với tài liệu. Provider phải hỗ trợ `POST /chat/completions` và `response_format=json_object`. Prompt có JSON Schema riêng, đầu ra được kiểm tra lại bằng Pydantic. Nếu thiếu cấu hình, lỗi `MissingProvider` sẽ hiển thị ở bước xử lý. Không tự chuyển về mock. Chi phí không biết được để NULL.
-- Chế độ live gửi brief, dữ liệu nguồn và nội dung liên quan tới nhà cung cấp bạn cấu hình, có thể phát sinh phí kể cả khi retry hoặc replay. Không có bộ tìm kiếm mặc định. Nếu chỉ có chủ đề, hoặc kết quả là `needs_source`, hãy thêm tài liệu ở **Bổ sung**. Ứng dụng phân tích lại trên cùng workflow trong một lượt tạo mới, bảo toàn sản phẩm cũ.
-- API nhận tối đa 8 nguồn/lần, tổng 100.000 ký tự đã trích xuất, 200 đoạn/nguồn. Văn bản giữ số dòng. Blog lấy nội dung HTML tĩnh và số đoạn. PDF giữ số trang, tối đa 5 MB và 60 trang, cần lớp văn bản, không hỗ trợ OCR. URL dùng HTTP(S) trên cổng chuẩn, kiểm tra địa chỉ công khai ở từng lần chuyển hướng, tối đa 3 chuyển hướng. Tải và phân tích một yêu cầu có ngân sách 25 giây.
-- Với YouTube, nhập từng dòng theo mẫu `[00:12] Nội dung` hoặc `01:02:03 Nội dung`. Để dùng link công khai, đặt `TRANSCRIPT_ENDPOINT` trỏ đến dịch vụ tin cậy nhận `POST {"url":"https://youtu.be/…"}` và trả `{"transcript":"[00:00] …"}`. `TRANSCRIPT_TOKEN` là Bearer token tùy chọn. Khi thiếu quyền, dán transcript.
-- MVP dừng ở storyboard. Chưa có render video, TTS, nhiều tài khoản, vector database hoặc fine-tuning.
+Model điều khiển chỉ trả về một JSON nhỏ. Các việc sinh văn bản dài là những lần gọi model riêng, trả văn bản thường. Mã nguồn kiểm tra điều kiện của từng hành động (ví dụ chưa có brief thì không viết được) và trả lỗi lại cho model để nó chọn bước khác. Mỗi lượt có tối đa `MAX_STEPS` bước.
 
-## API mẫu
+Nội dung lấy từ kiến thức của model, không tra cứu web. Người nghiên cứu được yêu cầu đánh dấu `[cần kiểm chứng]` cho chi tiết không chắc, người viết không được dùng chi tiết đó, và người duyệt liệt kê các điểm bạn nên tự kiểm tra. Đây là biện pháp giảm rủi ro, không phải bảo đảm. Bạn có thể dán tài liệu của mình khi tạo bài, agent sẽ ưu tiên dùng.
 
-Chạy với shell kiểu Bash. Các giá trị trong dấu góc thay bằng trường trả về từ lệnh trước. Sử dụng `seq` mới nhất tại đúng bước chờ. Cùng khóa tạo workflow và cùng dữ liệu trả lại workflow cũ. Dùng lại khóa với dữ liệu khác trả HTTP 409. Khóa duyệt được lưu theo workflow.
+## Style
 
-~~~sh
-API=http://localhost:8000/v1
-curl -sS -X POST "$API/projects" -H 'Content-Type: application/json' \
-  -d '{"title":"Biên tập tháng 12"}'
-P='<id>'
-curl -sS -X POST "$API/projects/$P/workflows" -H 'Content-Type: application/json' \
-  -H 'Idempotency-Key: noel-demo-A' -d '{"topic":"Lịch sử ngày lễ Giáng sinh","target_seconds":45}'
-W='<workflow_id>'
-curl -sS "$API/workflows/$W"
-# Xem sự kiện ở terminal khác, Ctrl+C để ngắt
-curl -N "$API/workflows/$W/events" -H 'Last-Event-ID: 0'
-curl -sS -X POST "$API/workflows/$W/approve-angle" -H 'Content-Type: application/json' \
-  -H 'Idempotency-Key: angle-A' -d '{"version_id":"<latest_id góc A>","expected_seq":14}'
-curl -sS "$API/workflows/$W"
-A='<artifact_id của script>'
-curl -sS "$API/artifacts/$A/versions"
-# edit.json chứa parent_no và payload.lines đầy đủ, giữ nguyên id và thứ tự
-curl -sS -X POST "$API/artifacts/$A/versions" -H 'Content-Type: application/json' --data-binary @edit.json
-curl -sS "$API/workflows/$W"
-curl -sS -X POST "$API/workflows/$W/approve-script" -H 'Content-Type: application/json' \
-  -H 'Idempotency-Key: script-v2' -d '{"version_id":"<id của v2>","expected_seq":32}'
-curl -sS "$API/versions/<id của v2>/evidence?block_key=L2"
-R='<agent_run_id>'
-curl -sS "$API/agent-runs/$R"
-curl -sS -X POST "$API/agent-runs/$R/replay" -H 'Content-Type: application/json' -d '{"prompt":"latest"}'
-~~~
+Style là đoạn chỉ dẫn được ghép vào prompt. Có năm loại tùy chọn, mỗi phiên chọn tối đa một style cho mỗi loại:
 
-Để chạy một ví dụ tự động tạo bản sửa tương đương qua API, xem [scripts/demo.py](scripts/demo.py). Khi có nguồn sẵn, thêm `sources` vào JSON tạo workflow. Ví dụ với `{"topic":"Cây thông","sources":[{"kind":"text","title":"Ghi chú","content":"Thông là cây lá kim."}]}`, n8n chuyển trực tiếp sang Analyst. `POST /v1/workflows/{id}/sources` yêu cầu `expected_seq` và `sources`. Xem thêm tại [OpenAPI](http://localhost:8000/openapi.json).
+- `format`: định dạng đầu ra (bài blog, kịch bản video ngắn…). Loại này quyết định agent viết bài hay kịch bản.
+- `outline`: khung dàn ý (nghị luận, AIDA…).
+- `voice`: giọng văn hoặc cách nhân vật đối thoại.
+- `visual`: cách thể hiện hình ảnh và giữ tính liên tục (video).
+- `pacing`: tốc độ dựng và khoảng lặng (video).
 
-## Vận hành và kiểm thử
+Với bài viết, chọn tối đa ba nhóm đầu. Với kịch bản, thử các tổ hợp sau, theo thứ tự năm cột trên.
 
-| Lệnh | Phạm vi |
-|---|---|
-| `make dev` | Tạo env nếu thiếu, migrate, seed, khởi động và kiểm tra DB, Redis, nhịp worker, webhook production |
-| `make routes` | 11 ca gốc, 5 nhánh bổ sung và từ chối request không có Header Auth |
-| `make test` | Hợp đồng 8 vai trò, fixture, xử lý nguồn, HTTP giả lập, JSON sai và địa chỉ nội bộ |
-| `make integration` | PostgreSQL tạm trên tmpfs, nâng cấp từ schema gốc có dữ liệu, n8n thật, lỗi mạng, hai writer, rollback, retry, needs_source và live giả lập |
-| `docker compose exec -T api python -m scripts.sse` | Kiểm tra heartbeat và Last-Event-ID sau demo |
-| `python3 scripts/check_bootstrap.py` | Khởi động lại n8n hai lần, đối chiếu ID bản nháp và bản đã xuất bản |
-| `python3 scripts/check_ui.py` | Tùy chọn, cần Playwright Python và Google Chrome trên máy. Tự tạo demo mock và kiểm tra giao diện |
-| `make export` | Xuất workflow hiện tại trong n8n về `n8n/route.json`, rà soát git diff trước khi commit |
+| Định dạng | Dàn ý | Giọng | Hình ảnh | Nhịp dựng |
+|---|---|---|---|---|
+| Truyện kể minh họa | Manh mối và lời giải | Người kể bí ẩn | Minh họa nhất quán | Tăng dần căng thẳng |
+| Phim dọc một tập | Xung đột và đảo chiều | Đối thoại có ẩn ý | Cận cảnh cảm xúc | Mở nhanh, chốt gọn |
+| Video giải thích | Từ ngộ nhận đến cơ chế | Chuyên gia, điềm đạm | Minh họa trực quan | Khoảng thở tự sự |
 
-Chạy `make dev` trước các ca dùng container. Kiểm thử mặc định không gọi AI có phí. `make integration` kết nối n8n cục bộ và tách PostgreSQL kiểm thử khỏi dữ liệu phát triển. Một số ca dùng cổng đóng để tạo lỗi kết nối và đặt thời gian chờ bằng 0 để mô phỏng worker chết. Có thể kiểm tra bằng tay với `docker compose restart worker`. Dùng `docker compose ps -a` và `docker compose logs --tail 50 api worker n8n` khi cần chẩn đoán.
+Kịch bản dùng tiêu đề `### Cảnh 1 (00:00–00:05)` hoặc `Scene 1` trên dòng riêng. Chép cảnh lấy cả tiêu đề và nội dung. Sửa cảnh tạo bản mới từ bản gần nhất. Bản cũ vẫn xem và chép được. Để thêm, gộp hoặc tách cảnh, chọn Sửa tay. Bản không có tiêu đề cảnh đánh số hiển thị nguyên văn.
 
-### n8n và dữ liệu
+Lưu style với loại và tên đã có sẽ tạo phiên bản mới. Phiên bản cũ không đổi, nên phiên nào đã dùng nó vẫn giữ đúng nội dung cũ. Khi khởi động, ứng dụng bổ sung các mẫu còn thiếu trong bộ 23 style, giữ nguyên các mẫu đã sửa hoặc lưu trữ.
 
-- [compose.yaml](compose.yaml) dùng PostgreSQL 16, Redis 7 với AOF và n8n 3.7.6 regular mode. Hai database `content_studio` và `n8n` có role riêng. [scripts/postgres.sh](scripts/postgres.sh) chạy lại được trên volume cũ. [Alembic](migrations/versions) đối chiếu cấu trúc trước khi nhận schema v1 chưa có version và thêm outbox ở 002. Sao lưu dữ liệu trước khi áp dụng cho DB có sẵn.
-- [n8n/start.sh](n8n/start.sh) khởi tạo khóa nội bộ, nhập Header Auth từ file tạm và publish `StudioRouteFlow1` khi chưa có workflow. Không cần tài khoản owner để chạy demo. Để chỉnh trong giao diện, tạo owner cục bộ khi n8n hiển thị màn hình thiết lập, mở **Content Studio · Điều phối v1**, sửa Switch hoặc Edit Fields, chọn **Publish**, rồi chạy `make routes`. Nếu bootstrap bị ngắt sau khi import, kiểm tra bản nháp trước khi Publish. Xem [CLI n8n](https://docs.n8n.io/hosting/cli-commands/) về import, export và publish. Script giữ nguyên bản đã lưu trên những lần khởi động sau.
-- Webhook thật là `http://n8n:5678/webhook/studio/route-v1` trong mạng Compose. Không cần Listen for test event. `N8N_ENCRYPTION_KEY` phải giữ ổn định. Nếu chủ động đổi `ROUTE_TOKEN`, cập nhật credential **Studio Header** cho header `X-Studio-Token` rồi tạo lại container bằng `make dev`. Tránh ghi token vào node. n8n 3.7.6 đưa ra cảnh báo hỗ trợ tương thích với PostgreSQL 16 và thiếu Python runner nội bộ. Workflow này chỉ dùng các node có sẵn, Python chạy trong API và worker riêng.
-- FastAPI chốt đầu vào, prompt và trạng thái trong PostgreSQL. Outbox chỉ gửi metadata điều phối đã commit. Lệnh bị kiểm tra ID, schema và điều kiện trước khi tạo job. Redis vận chuyển job có ID ổn định. Worker nhận bằng cập nhật có điều kiện, ghi kết quả và các liên kết nguồn trong cùng transaction. Các trigger giữ lịch sử. Khi hai writer cùng lượt hoàn tất, khóa workflow và khóa duy nhất đảm bảo chỉ có một `writers.ready`.
-- Sự kiện giao lỗi được thử tối đa 5 lần với thời gian chờ tăng dần, sau đó có nút **Gửi lại sự kiện**. Job chưa nhận được quét lại tối đa 6 lần mỗi attempt. Worker quá 120 giây sẽ bị đánh dấu lỗi và bỏ qua kết quả muộn. Mặc định tối đa 3 attempt tự động, sau đó chờ người dùng. Nhà cung cấp có thể nhận nhiều yêu cầu khi lỗi mạng.
+## Ghi nhớ theo chủ đề
+
+Mỗi phiên thuộc một chủ đề (mặc định là "Chung"). Chủ đề giữ hai thứ:
+
+- **Bài học:** các chỉ dẫn ngắn được đưa vào mọi bài sau của chủ đề. Bạn tự nhập được. Khi bạn chấp nhận một bài mà trong phiên có góp ý, có sửa tay, có nhận xét, hoặc điểm từ 3 trở xuống, agent rút bài học từ đó và cập nhật danh sách bài học do nó tạo (tối đa 10). Bài học bạn tự nhập không bao giờ bị thay.
+- **Ghi chú nghiên cứu:** ghi chú của các bài trước cùng chủ đề được đưa vào ngữ cảnh để agent không hỏi lại.
+
+## API
+
+| Phương thức | Đường dẫn | Việc làm |
+|---|---|---|
+| POST | `/v1/sessions` | Tạo phiên: `{request, topic?, style_ids?, materials?}`. Agent chạy ngay |
+| GET | `/v1/sessions` | Danh sách phiên |
+| GET | `/v1/sessions/{id}` | Trạng thái hiện tại của phiên |
+| POST | `/v1/sessions/{id}/actions` | Gửi một hành động của người dùng |
+| GET | `/v1/sessions/{id}/drafts/{version}` | Một phiên bản bản nháp |
+| GET | `/v1/sessions/{id}/calls` | Mọi lần gọi model của phiên (prompt, phản hồi, token, thời gian) |
+| GET, POST | `/v1/styles` | Liệt kê, tạo style hoặc phiên bản mới |
+| GET, DELETE | `/v1/styles/{id}` | Xem, lưu trữ style |
+| GET | `/v1/topics`, `/v1/topics/{id}` | Chủ đề và bài học |
+| POST | `/v1/topics/{id}/lessons` | Thêm bài học |
+| DELETE | `/v1/lessons/{id}` | Bỏ bài học |
+
+Trạng thái phiên gồm:
+
+- `status`: `running` (agent đang làm), `waiting_user`, `failed`, `done`.
+- `stage`: `clarify`, `research`, `angle`, `write`, `review`, `done`.
+- `waiting_for`: `answers` (trả lời câu hỏi), `angle` (chọn góc), `feedback` (góp ý hoặc chấp nhận).
+- `pending`: câu hỏi hoặc các góc đang chờ.
+- `brief`, `angle`, `styles`, `notes`, `drafts`, `draft` (bản mới nhất), `events` (nhật ký từng bước), `error`.
+
+Hành động (`type`):
+
+| type | Trường | Điều kiện |
+|---|---|---|
+| `message` | `text` | Phiên không đang chạy. Dùng để trả lời câu hỏi, góp ý, hoặc mở lại phiên đã xong |
+| `choose_angle` | `index` (từ 1), `note?` | Đang chờ chọn góc |
+| `set_styles` | `style_ids` | Phiên không đang chạy. Có hiệu lực từ lần viết kế tiếp |
+| `edit_draft` | `content`, `title?`, `base_version?` | Trả 409 nếu phiên bản gốc đã cũ. Lưu thành phiên bản mới, không chạy agent |
+| `accept` | `rating?` (1–5), `comment?` | Đã có bản nháp |
+| `retry` | | `status` là `failed` |
+| `stop` | | `status` là `running` |
+
+Khi phiên đang chạy, mọi hành động trừ `stop` trả về 409. Hãy gọi lại `GET /v1/sessions/{id}` cho đến khi `status` khác `running`.
+
+## Thêm nhà cung cấp model
+
+Viết một lớp kế thừa `studio.providers.Provider` với một hàm:
+
+```python
+async def complete(self, messages, *, purpose, json_mode=False) -> Completion
+```
+
+Đăng ký bằng `providers.register("ten", Lop)` và đặt `PROVIDER=ten`. Agent không dùng tính năng gọi công cụ của nhà cung cấp, nên chỉ cần model nhận tin nhắn và trả văn bản. Lỗi tạm thời thì ném `ProviderError(..., retryable=True)` để được tự thử lại.
+
+## Cấu trúc
+
+```
+prompts/            Prompt cố định: controller, researcher, writer, reviewer, scenes, distill
+studio/
+  agent.py          Vòng lặp, các hành động và điều kiện của chúng, rút bài học
+  context.py        Dựng prompt cho từng lần gọi từ dữ liệu của phiên
+  llm.py            Gọi provider, thử lại, ghi nhật ký
+  providers/        Giao diện provider, mock, OpenAI-compatible
+  service.py        Nghiệp vụ: tạo phiên, hành động của người dùng, style, chủ đề
+  runner.py         Tác vụ nền
+  store.py, db.py   Truy vấn và lược đồ SQLite
+  api.py            HTTP
+  static/           Giao diện web
+tests/
+```
+
+Dữ liệu nằm trong một file SQLite (`data/studio.db`): phiên, nhật ký bước, ghi chú, các phiên bản bản nháp, style, bài học, và mọi lần gọi model. Xóa file này để bắt đầu lại từ đầu.
+
+## Giới hạn đã biết
+
+- Chỉ chạy một tiến trình máy chủ (không dùng `--workers`), vì danh sách lượt đang chạy nằm trong bộ nhớ.
+- Agent chạy trong tiến trình của máy chủ web. Khởi động lại máy chủ khi agent đang chạy sẽ đưa phiên về `failed`, bấm thử lại để chạy tiếp.
+- Không có tìm kiếm web. Chỗ để thêm sau là hành động `research` trong `studio/agent.py`.
+- Chủ đề khớp theo tên (không phân biệt hoa thường), không khớp theo nghĩa.
+- Chưa có chức năng tạo style từ bài mẫu.

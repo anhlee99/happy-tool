@@ -1,1 +1,0 @@
-Đề xuất ba góc kể có câu hỏi trung tâm khác nhau, ưu tiên một góc tổng quan đáp ứng trực tiếp brief. Mỗi góc có câu hỏi hấp dẫn, lý do phù hợp với người xem, bằng chứng, câu trả lời ngắn và hình ảnh có thể minh họa. Hứa đúng điều dữ liệu trả lời được. Tránh đổi tiêu đề nhưng giữ nguyên luận điểm. Nếu thiếu dữ liệu cho ba hướng thực sự khác nhau, báo nhu cầu nguồn bổ sung.
