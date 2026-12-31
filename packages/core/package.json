@@ -1,0 +1,13 @@
+{
+  "name": "@studio/core",
+  "private": true,
+  "version": "2.0.0",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./domain": "./src/domain/index.ts"
+  },
+  "dependencies": {
+    "zod": "^3.24.0"
+  }
+}

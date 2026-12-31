@@ -1,3 +1,7 @@
-*.sh text eol=lf
-*.sql text eol=lf
-*.md text eol=lf
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.mp3 binary
+*.wav binary
+*.mp4 binary
+*.woff2 binary

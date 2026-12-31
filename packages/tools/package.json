@@ -1,0 +1,17 @@
+{
+  "name": "@studio/tools",
+  "private": true,
+  "version": "2.0.0",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@studio/core": "*",
+    "msedge-tts": "^2.0.0",
+    "youtubei.js": "^15.0.0"
+  },
+  "optionalDependencies": {
+    "sherpa-onnx-node": "1.13.8"
+  }
+}

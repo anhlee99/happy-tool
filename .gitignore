@@ -1,11 +1,20 @@
+node_modules/
+dist/
+.cache/
+.scratch/
+
+# Secrets
 .env
 .env.*
 !.env.example
-.venv/
-__pycache__/
-.pytest_cache/
-.ruff_cache/
-*.py[cod]
-.DS_Store
-.coverage
+
+# Runtime data: database, downloaded models, and every project's media
 data/
+workspace/
+
+.DS_Store
+*.log
+
+# Reproducible local exports
+docs/rebuild/
+docs/rebuild.zip

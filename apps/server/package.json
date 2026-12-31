@@ -1,0 +1,14 @@
+{
+  "name": "@studio/server",
+  "private": true,
+  "version": "2.0.0",
+  "type": "module",
+  "dependencies": {
+    "@hono/node-server": "^1.13.0",
+    "@studio/core": "*",
+    "@studio/renderer": "*",
+    "@studio/tools": "*",
+    "hono": "^4.6.0",
+    "zod": "^3.24.0"
+  }
+}
